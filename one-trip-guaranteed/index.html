@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Trip, Guaranteed</title>
+<meta name="claude:search" content="One Trip, Guaranteed is a 3D physics sandbox game about moving an entire apartment in one pickup truck. You stack furniture in the truck bed, tie it down with a limited number of ratchet straps, then drive across town over potholes, speed bumps, sharp turns and sudden stops. Your paycheck depends on what survives the trip. Low-poly moving and cargo-loading game with five jobs and truck upgrades.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="topbar">
+    <div id="jobname"></div>
+    <div class="spacer"></div>
+    <div id="wallet"></div>
+    <button id="btn-mute" class="icon" title="Sound">♪</button>
+    <button id="btn-menu" class="icon" title="Menu">☰</button>
+  </div>
+
+  <div id="speech" hidden><b></b><span></span></div>
+  <div id="toasts"></div>
+
+  <div id="load-ui" hidden>
+    <div id="manifest"></div>
+    <div id="hint"></div>
+    <div id="toolbar">
+      <div class="group" id="tb-modes">
+        <button id="tb-move" class="tool">Move</button>
+        <button id="tb-strap" class="tool">Straps <i id="tb-strapcount"></i></button>
+        <button id="tb-gate" class="tool">Tailgate: up</button>
+      </div>
+      <div class="group" id="tb-held" hidden>
+        <button data-rot="yawL" class="tool sq" title="Turn left (Q)">⟲</button>
+        <button data-rot="yawR" class="tool sq" title="Turn right (E)">⟳</button>
+        <button data-rot="tip" class="tool" title="Tip over (R)">Tip</button>
+        <button data-rot="roll" class="tool" title="Roll (F)">Roll</button>
+        <button id="tb-drop" class="tool go">Set down</button>
+      </div>
+      <div class="group" id="tb-sel" hidden>
+        <span id="tb-tension"></span>
+        <button data-strap="loose" class="tool">Loosen</button>
+        <button data-strap="tight" class="tool">Tighten</button>
+        <button data-strap="remove" class="tool">Remove</button>
+      </div>
+      <div class="group">
+        <button id="tb-ready" class="tool go big">Hit the road ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="drive-ui" hidden>
+    <div id="route">
+      <div id="route-bar"><i id="route-fill"></i><b id="route-truck"></b></div>
+      <div id="route-info"><span id="next-haz"></span><span id="clock"></span></div>
+    </div>
+    <div id="feed"></div>
+    <div id="gauges">
+      <div id="speed"><b>0</b><span>mph</span></div>
+      <canvas id="gmeter" width="120" height="120"></canvas>
+      <div id="cargo-stat"></div>
+    </div>
+    <div id="touch">
+      <div class="pad left">
+        <button data-touch="left">◀</button>
+        <button data-touch="right">▶</button>
+      </div>
+      <div class="pad right">
+        <button data-touch="brake" class="brake">Brake</button>
+        <button data-touch="gas" class="gas">Gas</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tooltip" hidden></div>
+</div>
+
+<div id="overlay" hidden><div id="panel"></div></div>
+<div id="boot">Loading the truck…</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
