@@ -10,7 +10,7 @@ const file = process.argv[2], jobs = (process.argv[3] || '0,5,8,11').split(',').
     pg.on('console', m => { if (m.type() === 'error') errs.add(m.text().slice(0, 400)); });
     await pg.goto('file://' + file);
     await pg.waitForFunction(() => typeof mode !== 'undefined' && mode === 'menu', null, { timeout: 60000 }).catch(async () => errs.add('BOOT ' + await pg.evaluate(() => document.body.innerText.slice(0, 300))));
-    await pg.addScriptTag({ path: 'pilot.js' });
+    await pg.addScriptTag({ path: __dirname + '/pilot.js' });
     await pg.evaluate(() => { drawScene = () => {}; drawTraffic = () => {}; updateRoadFx = () => {}; window.requestAnimationFrame = () => 0; });
     while (q.length) {
       const [j, s] = q.shift();
