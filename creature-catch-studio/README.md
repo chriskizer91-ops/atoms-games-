@@ -27,6 +27,7 @@ The models, places and special effects are the game's own. The studio adds what 
 | `films/` | the films: `silence_before_the_drop.js` and its eight acts |
 | `stills.js` | contact sheets, to look before rendering |
 | `render.js`, `finish.py` | all pictures, then the film with its sound |
+| `sheet.py` | looks at pictures that are already drawn, and measures jumps and burnt spots |
 | `DIRECTING.md` | how to write a shot, and the taste rules |
 
 **No art is stored here.** The characters stay in the private `creature-catch` repository; this folder only holds the instructions for filming them. Finished films go to `out/`, which is not committed.
@@ -45,3 +46,5 @@ python3 finish.py out/silence out/silence --name "Creature Catch - Silence Befor
 ```
 
 `creature-catch` and `lantern-engine` are looked for beside this repository; `CREATURE_CATCH=` and `LANTERN=` name other folders. To redo a shot after changing it, delete its pictures (`out/.../shots.json` lists them).
+
+Before a film is shown to anyone, run `python3 <lantern-engine>/tests/flash.py film.mp4`: no more than 3 flashes in a second. The trailer measures 3, which is the limit, so warn people who are sensitive to flashing light.
