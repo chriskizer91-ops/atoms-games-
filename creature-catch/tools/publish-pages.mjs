@@ -1,12 +1,14 @@
 // Puts the built game and the Field Guide on the gh-pages branch, for GitHub Pages:
-//   gh-pages: creature-catch/index.html (the game) and creature-catch/field-guide.html
-// It only replaces the creature-catch/ folder of that branch (anything else there is kept), and it doesn't touch
-// your checkout: it writes the files straight into a new commit. Build first, then push the branch yourself:
+//   gh-pages: creature-catch/2d/index.html (the game) and creature-catch/field-guide.html
+// creature-catch/index.html is the front page where players choose 2D or 3D. It, front/ and 3d/ come from the
+// creature-catch repository (creatures-3d/tools/publish.py). This tool replaces only its own two files and keeps
+// everything else. It doesn't touch your checkout: it writes the files straight into a new commit. Build first, then
+// push the branch yourself:
 //   node tools/build.mjs && node tools/build-companion.mjs
 //   node tools/publish-pages.mjs
 //   git push origin gh-pages
 // Once, on GitHub: Settings > Pages > Deploy from a branch > gh-pages, / (root). The game is then at
-// https://<owner>.github.io/<repo>/creature-catch/ and the Field Guide at .../creature-catch/field-guide.html
+// https://<owner>.github.io/<repo>/creature-catch/2d/ and the Field Guide at .../creature-catch/field-guide.html
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,19 +17,18 @@ import { SRC } from './load-data.mjs';
 
 const ROOT = path.join(SRC, '..');
 const BRANCH = 'gh-pages', DIR = 'creature-catch';
-const FILES = { 'index.html': 'creature-catch.html', 'field-guide.html': 'companion/creature-catch-field-guide.html' };
+const FILES = { '2d/index.html': 'creature-catch.html', 'field-guide.html': 'companion/creature-catch-field-guide.html' };
 const version = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
 const index = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cc-pages-')), 'index');
 const git = (args, opts = {}) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, GIT_INDEX_FILE: index }, ...opts }).trim();
 const has = (ref) => { try { git(['rev-parse', '--verify', '--quiet', ref]); return true; } catch { return false; } };
 
-if (!fs.readFileSync(path.join(ROOT, FILES['index.html']), 'utf8').includes("VERSION: 'v" + version + "'")) {
+if (!fs.readFileSync(path.join(ROOT, FILES['2d/index.html']), 'utf8').includes("VERSION: 'v" + version + "'")) {
   throw new Error(`creature-catch.html isn't built from VERSION ${version}: run node tools/build.mjs first`);
 }
 // start from the branch as it is (here, or on origin), so whatever else it holds stays
-const parent = has(BRANCH) ? BRANCH : has('origin/' + BRANCH) ? 'origin/' + BRANCH : null;
+const parent = has('origin/' + BRANCH) ? 'origin/' + BRANCH : has(BRANCH) ? BRANCH : null; // run git fetch origin gh-pages first
 if (parent) git(['read-tree', parent]); else git(['read-tree', '--empty']);
-try { git(['rm', '--cached', '-r', '-q', '--ignore-unmatch', DIR]); } catch { /* nothing there yet */ }
 for (const [as, src] of Object.entries(FILES)) {
   const blob = git(['hash-object', '-w', path.join(ROOT, src)]);
   git(['update-index', '--add', '--cacheinfo', `100644,${blob},${DIR}/${as}`]);

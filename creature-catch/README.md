@@ -6,7 +6,7 @@ A Game Boy Advance–style monster-catching JRPG. Walk through tall grass, battl
 
 Open **`creature-catch.html`** in any browser. It's one file and works offline. On a phone, an on-screen pad appears.
 
-**Online:** the game is also a GitHub Pages site, at **https://chriskizer91-ops.github.io/atoms-games-/creature-catch/** (the Field Guide is `.../creature-catch/field-guide.html`), once Pages is turned on (see Building). Saves stay in the browser they were made in, so the website and a downloaded copy keep their own save files.
+**Online:** https://chriskizer91-ops.github.io/atoms-games-/creature-catch/ (the address on the cards) lets you choose this game, at `.../creature-catch/2d/`, or the 3D version, at `.../creature-catch/3d/`. The Field Guide is `.../creature-catch/field-guide.html`. Saves stay in the browser they were made in, so the website and a downloaded copy keep their own save files.
 
 | Keys | Pad | Does |
 |---|---|---|
@@ -71,7 +71,7 @@ node tools/publish-pages.mjs   # puts the built game and Field Guide on the gh-p
 
 **Business cards:** `cards/` has cards with the game's and the Field Guide's QR codes and the starters' shadows: six front designs and one back, as 10-a-sheet PDFs (US Letter, 2 across, 5 down), 300 dpi pictures with bleed for a print shop (`cards/print/`), the two codes on their own (`cards/qr/`), and `cards/preview/index.html` to compare them. `node tools/make-cards.mjs` remakes them (it needs the `qrcode` and `jsqr` npm packages on `NODE_PATH`, see the tool's top comment) and reads every code back before writing anything.
 
-**GitHub Pages:** `tools/publish-pages.mjs` writes `creature-catch/index.html` (the game) and `creature-catch/field-guide.html` to the `gh-pages` branch, replacing only that folder, without touching your checkout. Turn Pages on once: on GitHub, the repo's **Settings > Pages > Build and deployment**: Source **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**, Save. After that, each release only needs the tool and a push.
+**GitHub Pages:** `tools/publish-pages.mjs` writes `creature-catch/2d/index.html` (the game) and `creature-catch/field-guide.html` to the `gh-pages` branch, without touching your checkout or the rest of the site. The front page (`creature-catch/index.html`, `front/`) and the 3D game (`3d/`) are published from the private `creature-catch` repository, with `creatures-3d/tools/publish.py`. **Do not use an older copy of this tool: it puts the 2D game over the front page and deletes the 3D game.** Run `git fetch origin gh-pages` first. Turn Pages on once: on GitHub, the repo's **Settings > Pages > Build and deployment**: Source **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**, Save. After that, each release only needs the tool and a push.
 
 ## Layout
 
