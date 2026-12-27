@@ -1,0 +1,6 @@
+{
+  "name": "creature-catch-studio",
+  "private": true,
+  "description": "Films made with the 3D cast of Creature Catch, cut to a song",
+  "dependencies": { "three": "0.180.0", "@fontsource/cinzel": "5.x", "@fontsource/lilita-one": "5.x", "@fontsource/baloo-2": "5.x" }
+}
