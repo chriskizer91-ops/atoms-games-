@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshoptDecoder} from '/web/meshopt_decoder.js';
-/* THE TITLE. Real letters: their outlines are traced from the font, then cut out of gold with a bevel and set on a dark plate. They fly in on the swell and stand on 99.80. */
+/* THE TITLE. Real letters: their outlines are traced from the font, then cut out of gold with a bevel and set on a dark plate. They rush in on the swell, faces first, and stand on 99.80. */
 const HIT=B(49),IN=B(48,3);                                 // 99.80 and 99.30: the cut lies before the hit so that the letters arrive ON it
 
 // ---------- the outline of a letter: marching squares over a large picture of it, height of a capital = 1
@@ -25,6 +25,7 @@ const FACE=[[0,col('#b8480a')],[.22,col('#e87a0a')],[.50,col('#ffb21a')],[.74,co
 const GOLD=`{float k=clamp(vLy,0.,1.);vec3 g=vec3(${FACE[0][1].toArray().map(x=>x.toFixed(4))});${FACE.slice(1).map(([b,c],i)=>`g=mix(g,vec3(${c.toArray().map(x=>x.toFixed(4))}),smoothstep(${FACE[i][0].toFixed(3)},${b.toFixed(3)},k));`).join('')}diffuseColor.rgb=g;}`;
 
 export default async S=>{const {V3,ss,mix,out,hit,cl}=S;
+const fly=u=>.66*u+.34*u**3;                          // the way of the letters: fast from the first picture, fastest at the hit
 const HITS=[[HIT,1],[103.14,.55],[104.80,.45],[105.13,.4]],beat=(T,pre=.06,post=.7)=>Math.max(...HITS.map(([t,k])=>k*hit(T,t,pre,post)));
 S.add('act8-title',IN,END,{place:'lunarion',set:false,warm:1,
  cfg:{song:{motes:0},effects:[],wisps:null,place:{sun:[.035,.15,-1],sunSize:.17,glow:'#7f7cf4',cloudY:-2.2},sky:{top:'#03041c',horizon:'#432f98'}},
@@ -37,10 +38,11 @@ S.add('act8-title',IN,END,{place:'lunarion',set:false,warm:1,
   const paint=(g,zTop)=>{const p=g.attributes.position,c=new Float32Array(p.count*3),face=new Uint8Array(p.count);for(const r of g.groups)if(r.materialIndex===0)face.fill(1,r.start,r.start+r.count);for(let i=0;i<p.count;i++){const k=face[i]?ramp(FACE,cl(p.getY(i))):ramp(EDGE,cl(p.getZ(i)/zTop)).multiplyScalar(.75+.4*cl(p.getY(i)));c.set([k.r,k.g,k.b],i*3);}g.setAttribute('color',new THREE.BufferAttribute(c,3));};
   /* the faces are flat: no shading that shows how they are cut into triangles */
   const flat=g=>{const N=g.attributes.normal,p=g.attributes.position;for(const r of g.groups)if(r.materialIndex===0)for(let i=r.start;i<r.start+r.count;i++)N.setXYZ(i,0,0,p.getZ(i)>.1?1:-1);};
+  let dice=7;const own=()=>(dice=dice*16807%2147483647)/2147483647;       // its own chance: the letters start from the same places at every picture size
   const made={},cut=ch=>made[ch]??=(()=>{const {shape,wid}=outline(ch,"400 %px 'Lilita'");let g=new THREE.ExtrudeGeometry(shape,{depth:.26,bevelEnabled:true,bevelThickness:.055,bevelSize:.036,bevelOffset:-.022,bevelSegments:3,curveSegments:1});g=toCreasedNormals(g,.7);flat(g);paint(g,.31);
    const b=toCreasedNormals(new THREE.ExtrudeGeometry(shape,{depth:.16,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelOffset:.045,bevelSegments:2,curveSegments:1}),.7);return{g,b,wid};})();
   const line=(word,size,y,x0,arc,gap)=>{const w=[...word].map(c=>cut(c).wid*size+gap),tot=w.reduce((a,b)=>a+b,0)-gap;let x=x0-tot/2;[...word].forEach((ch,i)=>{const o=cut(ch),G=new THREE.Group(),a=new THREE.Mesh(o.g,[face,side]),b=new THREE.Mesh(o.b,plate),mid=o.wid/2;for(const m of [a,b]){m.position.set(-mid,-.5,0);G.add(m);m.frustumCulled=false;}b.position.z=-.16;a.castShadow=true;b.receiveShadow=true;
-     const cx=x+w[i]/2-gap/2,u=(cx-x0)/(tot/2);G.scale.setScalar(size*(1+arc*.10*u*u));const home=V3(cx,y-arc*.20*u*u,0),rz=-arc*.075*u;G.position.copy(home);G.rotation.z=rz;root.add(G);U.letters.push({G,home,rz,s:G.scale.x,i:U.letters.length,r:[Math.random()-.5,Math.random()-.5,Math.random()-.5]});x+=w[i];});return tot;};
+     const cx=x+w[i]/2-gap/2,u=(cx-x0)/(tot/2);G.scale.setScalar(size*(1+arc*.10*u*u));const home=V3(cx,y-arc*.20*u*u,0),rz=-arc*.075*u;G.position.copy(home);G.rotation.z=rz;root.add(G);U.letters.push({G,home,rz,s:G.scale.x,i:U.letters.length,r:[own()-.5,own()-.5,own()-.5]});x+=w[i];});return tot;};
   line('CREATURE',1.42,.92,0,1,.07);const w2=line('CATCH',1.72,-.86,-.95,0,.08);
   /* the capture cube: the explorer's own, taken out of his model */
   const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/web/chars/player-a/model.glb');let src;g.scene.traverse(o=>{if(o.isMesh&&/^cube/.test(o.name))src=o;});
@@ -54,16 +56,16 @@ S.add('act8-title',IN,END,{place:'lunarion',set:false,warm:1,
   /* sparks thrown out by the hit */
   const n=170,s=new Float32Array(n*4);for(let i=0;i<s.length;i++)s[i]=Math.random();const q=new THREE.PlaneGeometry(2,2),sg=new THREE.InstancedBufferGeometry();sg.index=q.index;sg.setAttribute('position',q.attributes.position);sg.setAttribute('s',new THREE.InstancedBufferAttribute(s,4));sg.instanceCount=n;
   U.burst=new THREE.Mesh(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,uniforms:{t:{value:-1}},vertexShader:'attribute vec4 s;uniform float t;varying vec2 q;varying float k,h;void main(){q=position.xy;h=s.w;float a=s.x*6.2832,e=1.-exp(-t*(1.6+2.*s.y));vec3 p=vec3(cos(a)*4.6,sin(a)*2.,.1)*(.55+.2*s.z)+vec3(cos(a)*(3.+4.*s.y),sin(a)*(2.+3.*s.y),(s.z-.3)*4.)*e*.8;p.y-=.35*t*t;float life=1.2+2.2*s.w;k=step(0.,t)*smoothstep(life,life*.3,t);vec4 c=modelViewMatrix*vec4(p,1.);c.xy+=q*(.02+.05*s.z*s.z);gl_Position=projectionMatrix*c;}',fragmentShader:'varying vec2 q;varying float k,h;void main(){float d=length(q);gl_FragColor=vec4(mix(vec3(1.,.62,.2),vec3(.75,.5,1.),step(.68,h))*exp(-d*d*4.)*smoothstep(1.,.7,d)*k*2.2,1.);}'}));U.burst.frustumCulled=false;root.add(U.burst);
-  U.set=T=>{const t=T-HIT;for(const l of U.letters){const u=cl((T-IN)/(HIT-IN)),k=Math.pow(u,2.1),e=1-k;l.G.position.set(l.home.x*(1+.9*e)+l.r[0]*2*e,l.home.y*(1+1.5*e)+l.r[1]*2*e,e*(3.4+2*l.r[2]));l.G.rotation.set(e*l.r[0]*5,e*l.r[1]*7,l.rz+e*l.r[2]*4);}
-   const u=cl((T-IN)/(HIT-IN)),e=1-u**2.1,p=beat(T);cube.position.copy(U.cubeHome).add(V3(3.2*e,1.4*e+.05*Math.sin(t*1.7)*ss(0,1,t),3*e));cube.scale.setScalar(1.24*(1+.10*p));cube.rotation.set(.42+.08*Math.sin(t*.9),.72+t*.55+4*e,0);U.halo.material.uniforms.k.value=(.55+1.1*p)*(1-e);
+  U.set=T=>{const t=T-HIT;for(const l of U.letters){const u=cl((T-IN)/(HIT-IN)),k=fly(u),e=1-k;l.G.position.set(l.home.x*(1+.42*e)+l.r[0]*2.2*e,l.home.y*(1+.62*e)+l.r[1]*1.6*e,e*(3.8+2.4*l.r[2]));l.G.rotation.set(e*l.r[0]*1.9,e*l.r[1]*2.4,l.rz+e*l.r[2]*2.6);}
+   const u=cl((T-IN)/(HIT-IN)),e=1-fly(u),p=beat(T);cube.position.copy(U.cubeHome).add(V3(3.2*e,1.4*e+.05*Math.sin(t*1.7)*ss(0,1,t),3*e));cube.scale.setScalar(1.24*(1+.10*p));cube.rotation.set(.42+.08*Math.sin(t*.9),.72+t*.55+4*e,0);U.halo.material.uniforms.k.value=(.55+1.1*p)*(1-e);
    U.glow.value=.02+.26*(t<0?.25*u*u:p)+.10*ss(0,2,t)*(.5+.5*Math.sin(t*1.4));U.sweep.value=t<1?mix(-7,7.5,ss(.25,1.55,t)):T<102.9?mix(-7,7.5,ss(.25,1.55,t)):mix(-7,7.5,ss(102.95,104.3,T));
    U.ring.material.uniforms.k.value=t<0?0:.9*Math.exp(-t*3.2);U.ring.material.uniforms.r.value=out(0,1.1,t);U.burst.material.uniforms.t.value=t;};U.set(IN);},
  each:(q,L,S)=>{S.dim(.9,.8);L.title.set(q.T);},
  cam:q=>{const t=q.T-HIT;return{pos:[mix(-.35,.45,ss(-.5,6,t)),2.05+.12*t/6,10.6-.55*ss(0,6,t)-.45*(t<0?0:Math.exp(-t*3))],aim:[0,1.93,0],fov:30,shake:t<0?0:.5*Math.exp(-t*4),focus:10.2};},
- sub:q=>q.T>IN+.1&&q.T<HIT+.01?8:1,
+ sub:q=>q.T>=IN&&q.T<HIT+.01?8:1,
  look:{expo:1,con:.4,sat:1.18,bloom:q=>.42+.2*beat(q.T),shafts:q=>.45+.7*hit(q.T,HIT,.2,1.4),sun:[3.5,15,-100],shaftTint:[.62,.68,1],streak:q=>.10+.12*beat(q.T),streakTint:[.7,.5,1],flash:q=>.10*hit(q.T,HIT,.05,.28),flashTint:[1,.85,.65],ap:.55,sharp:.12,vig:.42,fade:q=>1-ss(105.06,105.7,q.T)},
  motes:[{n:150,kind:'spark',color:'#ffd9a0',color2:'#b08aff',size:.035,box:[12,7,8],ahead:7},{n:26,kind:'dust',color:'#9fb4ff',size:.16,box:[7,4,3],ahead:2.6,alpha:.22}],
- lights:[{type:'dir',color:'#ffd9a0',power:q=>1.6+2*beat(q.T),pos:[-4,5,8],target:[0,2,0]},{type:'point',color:'#9a4dff',power:q=>14+50*beat(q.T),range:7,pos:[3.2,1.6,1.6]}]});
+ lights:[{type:'dir',color:'#ff9a48',power:q=>4*(1-ss(HIT-.12,HIT,q.T)),pos:[1,3,10],target:[0,2,0]},{type:'dir',color:'#ffd9a0',power:q=>1.6+2*beat(q.T),pos:[-4,5,8],target:[0,2,0]},{type:'point',color:'#9a4dff',power:q=>14+50*beat(q.T),range:7,pos:[3.2,1.6,1.6]}]});
 const end=END;
 S.WORDS.push({text:'THE FADING MOON',a:100.3,b:end,y:.822,size:.062,font:'Cinzel',weight:700,track:.34,power:1.7,fill:['#ffffff','#c9d4ff'],in:.9,out:.05,grow:.008});
 S.WORDS.push({text:'NOIZY STUDIO PRODUCTIONS',a:102.6,b:end,y:.90,size:.040,font:'Cinzel',weight:700,track:.12,power:1.4,fill:['#ffe9bf'],in:.6,out:.05,grow:.004});
